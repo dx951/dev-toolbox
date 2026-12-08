@@ -40,9 +40,9 @@ python -m http.server 8000
 
 本项目完全免费、开源。如果它帮到了你，欢迎通过爱发电支持：
 
-<https://afdian.com/a/REPLACE_ME>
+<https://afdian.com/a/dev-toolbox>
 
-> 发布前请把链接中的 `REPLACE_ME` 替换为你的爱发电主页用户名（`index.html` 页脚与 `.github/FUNDING.yml` 中的占位链接也要一并替换）。
+> 本项目的维护者主页：https://afdian.com/a/dev-toolbox
 
 ## License
 
