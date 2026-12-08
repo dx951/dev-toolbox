@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>开发者工具箱 DevToolbox</title>
+  <meta name="description" content="给独立开发者用的免费小工具集：时间戳转换、JSON 格式化、正则测试、二维码生成、Base64 编解码、URL 编解码。极简、离线可用、无广告。">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f6fa">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f172a">
+  <!-- 内联 SVG favicon（data URI，无外部请求） -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Ctext%20y%3D%27.9em%27%20font-size%3D%2790%27%3E%F0%9F%A7%B0%3C%2Ftext%3E%3C%2Fsvg%3E">
+  <link rel="stylesheet" href="styles.css">
+  <!-- 唯一外部依赖：二维码生成库（离线时其余五个工具不受影响） -->
+  <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">🧰</span>
+        <div class="brand-text">
+          <h1 class="site-title">开发者工具箱 <span class="site-title-en">DevToolbox</span></h1>
+          <p class="tagline">极简、离线可用、无广告</p>
+        </div>
+      </div>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="切换到深色模式" title="切换主题">🌙</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="tool-nav" aria-label="工具导航">
+      <a href="#timestamp" class="nav-link">🕐 时间戳转换</a>
+      <a href="#json" class="nav-link">🧩 JSON 格式化</a>
+      <a href="#regex" class="nav-link">🔍 正则测试</a>
+      <a href="#qrcode" class="nav-link">🔳 二维码生成</a>
+      <a href="#base64" class="nav-link">🔐 Base64 编解码</a>
+      <a href="#url" class="nav-link">🔗 URL 编解码</a>
+    </nav>
+
+    <main class="main">
+      <noscript><p class="error">此页面需要启用 JavaScript 才能使用。</p></noscript>
+
+      <!-- 工具 1：时间戳转换 -->
+      <section class="tool-card" id="timestamp" aria-labelledby="timestamp-title">
+        <h2 id="timestamp-title">🕐 时间戳转换</h2>
+        <p class="desc">自动识别秒 / 毫秒时间戳，查看本地时间、UTC 与相对时间，并支持日期时间反向转换。</p>
+        <div class="field">
+          <label for="ts-input">时间戳（自动识别秒 / 毫秒，≥ 1e12 视为毫秒）</label>
+          <div class="input-row">
+            <input type="number" inputmode="numeric" step="any" id="ts-input" class="input" placeholder="例如 1733654400" autocomplete="off">
+            <button type="button" id="ts-now" class="btn btn-secondary">现在</button>
+          </div>
+          <p id="ts-message" class="error" hidden aria-live="polite"></p>
+        </div>
+        <div class="result-grid">
+          <div class="result-item"><span class="result-label">本地时间</span><code id="ts-local" class="result-value">—</code></div>
+          <div class="result-item"><span class="result-label">UTC（ISO 字符串）</span><code id="ts-utc" class="result-value">—</code></div>
+          <div class="result-item"><span class="result-label">相对时间</span><code id="ts-relative" class="result-value">—</code></div>
+        </div>
+        <h3 class="sub-title">反向转换：日期时间 → 时间戳</h3>
+        <div class="field">
+          <label for="dt-input">日期时间（支持 2026-12-08 12:00、2026-12-08T12:00:00 等常见格式）</label>
+          <input type="text" id="dt-input" class="input" placeholder="2026-12-08 12:00" autocomplete="off" spellcheck="false">
+          <p id="dt-message" class="error" hidden aria-live="polite"></p>
+        </div>
+        <div class="result-grid">
+          <div class="result-item"><span class="result-label">秒</span><code id="dt-seconds" class="result-value">—</code></div>
+          <div class="result-item"><span class="result-label">毫秒</span><code id="dt-millis" class="result-value">—</code></div>
+        </div>
+      </section>
+
+      <!-- 工具 2：JSON 格式化 -->
+      <section class="tool-card" id="json" aria-labelledby="json-title">
+        <h2 id="json-title">🧩 JSON 格式化</h2>
+        <p class="desc">格式化（2 空格缩进）或压缩 JSON，实时统计字符数、UTF-8 字节数与行数，解析失败时定位出错位置。</p>
+        <div class="field">
+          <label for="json-input">输入 JSON</label>
+          <textarea id="json-input" class="input code" rows="8" spellcheck="false" placeholder='例如 {"hello": "世界", "items": [1, 2, 3]}'></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="json-format" class="btn">格式化</button>
+          <button type="button" id="json-minify" class="btn">压缩</button>
+          <button type="button" id="json-copy" class="btn btn-secondary">复制</button>
+          <button type="button" id="json-clear" class="btn btn-secondary">清空</button>
+        </div>
+        <p id="json-error" class="error" hidden aria-live="polite"></p>
+        <p class="stats">字符数：<span id="json-chars">0</span> · UTF-8 字节：<span id="json-bytes">0</span> · 行数：<span id="json-lines">0</span></p>
+        <div class="field">
+          <label for="json-output">结果</label>
+          <textarea id="json-output" class="input code" rows="8" readonly placeholder="格式化 / 压缩后的结果会显示在这里"></textarea>
+        </div>
+      </section>
+
+      <!-- 工具 3：正则测试 -->
+      <section class="tool-card" id="regex" aria-labelledby="regex-title">
+        <h2 id="regex-title">🔍 正则测试</h2>
+        <p class="desc">实时高亮所有匹配，支持 g / i / m / s / u 标志位，并列出前 100 个匹配。</p>
+        <div class="field">
+          <label for="regex-pattern">正则模式</label>
+          <input type="text" id="regex-pattern" class="input code" placeholder="例如 \d{4}" autocomplete="off" spellcheck="false">
+        </div>
+        <fieldset class="flag-group">
+          <legend>标志位</legend>
+          <label class="flag"><input type="checkbox" id="flag-g" checked><span>全局 g</span></label>
+          <label class="flag"><input type="checkbox" id="flag-i"><span>忽略大小写 i</span></label>
+          <label class="flag"><input type="checkbox" id="flag-m"><span>多行 m</span></label>
+          <label class="flag"><input type="checkbox" id="flag-s"><span>点号匹配换行 s</span></label>
+          <label class="flag"><input type="checkbox" id="flag-u"><span>Unicode u</span></label>
+        </fieldset>
+        <div class="field">
+          <label for="regex-text">测试文本</label>
+          <textarea id="regex-text" class="input code" rows="6" spellcheck="false" placeholder="在这里输入要测试的文本"></textarea>
+        </div>
+        <p id="regex-error" class="error" hidden aria-live="polite"></p>
+        <p id="regex-count" class="stats"></p>
+        <div id="regex-result" class="regex-result" role="group" aria-label="匹配高亮结果"></div>
+        <ol id="regex-list" class="match-list"></ol>
+      </section>
+
+      <!-- 工具 4：二维码生成 -->
+      <section class="tool-card" id="qrcode" aria-labelledby="qrcode-title">
+        <h2 id="qrcode-title">🔳 二维码生成</h2>
+        <p class="desc">把文本或网址生成 PNG 二维码并支持下载。二维码库通过 jsDelivr CDN 加载，离线时本工具不可用。</p>
+        <div class="field">
+          <label for="qr-text">内容</label>
+          <div class="input-row">
+            <input type="text" id="qr-text" class="input" value="你好，开发者工具箱 DevToolbox" autocomplete="off" spellcheck="false">
+            <select id="qr-type" class="input select" aria-label="类型选择">
+              <option value="text">文本</option>
+              <option value="url">网址</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="qr-generate" class="btn">生成二维码</button>
+        </div>
+        <p id="qr-error" class="error" hidden aria-live="polite"></p>
+        <div class="qr-result">
+          <img id="qr-image" class="qr-image" alt="生成的二维码" hidden>
+          <a id="qr-download" class="btn btn-secondary" download="qrcode.png" hidden>下载 PNG</a>
+        </div>
+      </section>
+
+      <!-- 工具 5：Base64 编解码 -->
+      <section class="tool-card" id="base64" aria-labelledby="base64-title">
+        <h2 id="base64-title">🔐 Base64 编解码</h2>
+        <p class="desc">UTF-8 安全的 Base64 编解码，完美支持中文与 Emoji。</p>
+        <div class="field">
+          <label for="base64-input">输入</label>
+          <textarea id="base64-input" class="input code" rows="5" spellcheck="false" placeholder="输入要编码 / 解码的内容"></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="b64-encode" class="btn">编码</button>
+          <button type="button" id="b64-decode" class="btn">解码</button>
+          <button type="button" id="b64-copy" class="btn btn-secondary">复制结果</button>
+          <button type="button" id="b64-clear" class="btn btn-secondary">清空</button>
+        </div>
+        <p id="base64-error" class="error" hidden aria-live="polite"></p>
+        <div class="field">
+          <label for="base64-output">结果</label>
+          <textarea id="base64-output" class="input code" rows="5" readonly placeholder="编码 / 解码结果会显示在这里"></textarea>
+        </div>
+      </section>
+
+      <!-- 工具 6：URL 编解码 -->
+      <section class="tool-card" id="url" aria-labelledby="url-title">
+        <h2 id="url-title">🔗 URL 编解码</h2>
+        <p class="desc">URL 组件编码 / 解码，粘贴完整 URL 一键解析查询参数为 key / value 表格。</p>
+        <div class="field">
+          <label for="url-input">输入</label>
+          <textarea id="url-input" class="input code" rows="3" spellcheck="false" placeholder="输入要编码的文本，或粘贴完整 URL 以解析参数"></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="url-encode" class="btn">编码</button>
+          <button type="button" id="url-decode" class="btn">解码</button>
+          <button type="button" id="url-parse" class="btn">解析参数</button>
+          <button type="button" id="url-copy" class="btn btn-secondary">复制</button>
+          <button type="button" id="url-clear" class="btn btn-secondary">清空</button>
+        </div>
+        <p id="url-error" class="error" hidden aria-live="polite"></p>
+        <div class="field">
+          <label for="url-output">结果</label>
+          <textarea id="url-output" class="input code" rows="3" readonly placeholder="编码 / 解码结果会显示在这里"></textarea>
+        </div>
+        <div id="url-params" class="url-params"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <p class="footer-copy">© 2026 DevToolbox contributors · 开源免费 · 无广告、无跟踪</p>
+    <p class="footer-links">
+      <a href="https://afdian.com/a/REPLACE_ME" target="_blank" rel="noopener noreferrer">❤️ 支持我（爱发电）</a>
+      <a href="https://github.com/dx951/dev-toolbox" target="_blank" rel="noopener noreferrer">💻 源码</a>
+    </p>
+  </footer>
+
+  <!-- 右上角提示，2 秒自动消失 -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
